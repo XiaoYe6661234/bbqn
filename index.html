@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>烧烤之夜官网</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #0a0a0a;
+            color: #ffffff;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            overflow-x: hidden;
+            line-height: 1.5;
+        }
+
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 72px;
+            background: rgba(10, 10, 10, 0.92);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            z-index: 1000;
+            transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 0 0 8px 8px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+        }
+        .navbar.hidden { transform: translateY(-100%); }
+        .navbar-logo {
+            font-size: 22px;
+            font-weight: 700;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            z-index: 1001;
+        }
+        .navbar-logo i { font-size: 24px; color: #3b82f6; }
+        .logo-highlight {
+            background: #2563eb;
+            color: #fff;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-weight: 700;
+            margin-left: 2px;
+            font-size: 20px;
+        }
+
+        .navbar-menu { display: flex; align-items: center; gap: 6px; }
+        .navbar-menu a {
+            display: flex; align-items: center; gap: 7px;
+            color: #cccccc; text-decoration: none; font-size: 14px;
+            font-weight: 500; padding: 8px 14px; border-radius: 8px;
+            transition: all 0.25s ease; white-space: nowrap;
+        }
+        .navbar-menu a i { font-size: 15px; width: 18px; text-align: center; }
+        .navbar-menu a:hover { background: rgba(255,255,255,0.08); color: #ffffff; }
+        .navbar-menu a.active { background: rgba(37, 99, 235, 0.2); color: #60a5fa; }
+
+        .hamburger {
+            display: none; flex-direction: column; justify-content: center; align-items: center;
+            width: 44px; height: 44px; cursor: pointer; z-index: 1001;
+            background: none; border: none; padding: 0;
+        }
+        .hamburger span {
+            display: block; width: 24px; height: 2px; background: #fff;
+            margin: 4px 0; transition: all 0.3s ease; border-radius: 2px;
+        }
+
+        .sidebar-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6); z-index: 999;
+            opacity: 0; visibility: hidden; transition: 0.3s ease;
+        }
+        .sidebar-overlay.active { opacity: 1; visibility: visible; }
+
+        .sidebar {
+            position: fixed; top: 0; right: -320px; width: 280px; height: 100%;
+            background: #111; backdrop-filter: blur(16px); z-index: 1000;
+            padding: 80px 24px 40px; display: flex; flex-direction: column; gap: 16px;
+            transition: right 0.4s cubic-bezier(0.22,1,0.36,1);
+            box-shadow: -4px 0 30px rgba(0,0,0,0.5);
+        }
+        .sidebar.active { right: 0; }
+        .sidebar a {
+            display: flex; align-items: center; gap: 14px; color: #ccc;
+            text-decoration: none; font-size: 16px; font-weight: 500;
+            padding: 12px 16px; border-radius: 10px; transition: 0.2s;
+        }
+        .sidebar a i { font-size: 20px; width: 24px; text-align: center; }
+        .sidebar a:hover, .sidebar a.active { background: rgba(37,99,235,0.2); color: #fff; }
+
+        main { padding-top: 72px; min-height: 100vh; }
+
+        section {
+            padding: 120px 20px; min-height: 100vh;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            position: relative; background-size: cover; background-position: center;
+            background-repeat: no-repeat; background-blend-mode: overlay;
+            opacity: 0; transform: translateY(30px);
+            transition: opacity 0.7s ease, transform 0.7s ease;
+            overflow: hidden;
+        }
+        section::before {
+            content: ''; position: absolute; inset: 0;
+            background: rgba(10,10,10,0.7); z-index: 1;
+        }
+        section.visible { opacity: 1; transform: translateY(0); }
+        section > * { position: relative; z-index: 2; }
+
+        #home { background-image: url('https://picsum.photos/id/1015/1280/720'); }
+        #about { background-image: url('https://picsum.photos/id/101/1920/1080'); }
+        #download { background-image: url('https://picsum.photos/id/1035/1920/1080'); }
+        #sponsor { background-image: url('https://picsum.photos/id/1043/1920/1080'); }
+        #join { background-image: url('https://picsum.photos/id/106/1920/1080'); }
+        #privacy { background-image: url('https://picsum.photos/id/107/1920/1080'); }
+        #terms { background-image: url('https://picsum.photos/id/108/1920/1080'); }
+
+        .hero { text-align: center; margin-top: -60px; margin-bottom: 40px; }
+        .hero h1 {
+            font-size: clamp(48px, 10vw, 96px); font-weight: 800;
+            background: linear-gradient(135deg, #fff 0%, #a0c0ff 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text; text-shadow: 0 0 80px rgba(59,130,246,0.3);
+        }
+        .hero .subtitle { font-size: 20px; color: rgba(255,255,255,0.6); letter-spacing: 2px; }
+
+        .carousel-wrapper {
+            max-width: 1800px; width: 100%; position: relative; height: 520px;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .slide-item {
+            position: absolute; width: 640px; aspect-ratio: 16/9;
+            border-radius: 14px; overflow: hidden;
+            transition: all 0.9s cubic-bezier(0.22,1,0.36,1);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.6); opacity: 0; pointer-events: none;
+        }
+        .slide-item img { width: 100%; height: 100%; object-fit: cover; }
+        .slide-text {
+            position: absolute; bottom: 0; left: 0; right: 0;
+            padding: 50px 36px 28px;
+            background: linear-gradient(to top, rgba(0,0,0,0.94) 0%, rgba(0,0,0,0.3) 60%, transparent);
+        }
+        .slide-title { font-size: 30px; font-weight: 700; margin-bottom: 8px; }
+        .slide-desc { font-size: 14px; color: rgba(255,255,255,0.7); }
+        .slide-left { transform: translateX(-520px) scale(0.76); opacity: 0.4; z-index: 1; pointer-events: auto; }
+        .slide-center { transform: translateX(0) scale(1); opacity: 1; z-index: 3; pointer-events: auto; box-shadow: 0 25px 70px rgba(0,0,0,0.8), 0 0 100px rgba(59,130,246,0.2); }
+        .slide-right { transform: translateX(520px) scale(0.76); opacity: 0.4; z-index: 1; pointer-events: auto; }
+
+        .content-block {
+            max-width: 1000px; width: 100%; padding: 0 20px;
+            display: flex; flex-wrap: wrap; align-items: center; gap: 40px;
+        }
+        .content-block.offset-left { margin-left: -5%; }
+        .content-block.offset-right { margin-right: -5%; flex-direction: row-reverse; }
+        .content-block.centered { text-align: center; margin: 0 auto; justify-content: center; }
+        .content-block .text-col { flex: 1; min-width: 260px; }
+        .content-block i { font-size: 56px; color: #3b82f6; margin-bottom: 20px; }
+        .content-block h2 {
+            font-size: 42px; font-weight: 700; margin-bottom: 20px;
+            background: linear-gradient(135deg, #fff, #93c5fd);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .content-block p { font-size: 17px; color: rgba(255,255,255,0.7); line-height: 1.8; margin-bottom: 16px; }
+        .content-block.left-align { text-align: left; }
+
+        .content-block .text-col {
+            opacity: 0;
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+        .content-block.offset-left .text-col { transform: translateX(-50px); }
+        .content-block.offset-right .text-col { transform: translateX(50px); }
+        .content-block.centered .text-col { transform: translateY(20px); }
+        .content-block.left-align .text-col { transform: translateX(-30px); }
+        .content-block.animate-slide .text-col { opacity: 1; transform: translate(0); }
+
+        .square-gallery {
+            width: 280px; height: 280px; border-radius: 20px;
+            overflow: hidden; position: relative;
+            background: #1a1a1a; flex-shrink: 0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .square-gallery img {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            object-fit: cover; opacity: 0; transform: scale(0.9);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        .square-gallery img.active { opacity: 1; transform: scale(1); }
+        .gallery-caption {
+            position: absolute; bottom: 0; left: 0; right: 0;
+            padding: 24px 20px;
+            background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.2) 70%, transparent);
+            z-index: 5;
+        }
+        .gallery-caption h4 {
+            font-size: 18px; font-weight: 700; margin-bottom: 4px;
+            color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,0.5);
+        }
+        .gallery-caption p {
+            font-size: 12px; color: rgba(255,255,255,0.7);
+            line-height: 1.4; margin: 0;
+        }
+
+        .btn-primary {
+            display: inline-block; margin-top: 20px; padding: 14px 36px;
+            background: #2563eb; color: #fff; border-radius: 8px;
+            font-weight: 600; text-decoration: none;
+            transition: background 0.2s, transform 0.2s;
+        }
+        .btn-primary:hover { background: #1d4ed8; transform: scale(1.03); }
+
+        footer {
+            text-align: center;
+            padding: 40px 20px;
+            font-size: 14px;
+            color: rgba(255,255,255,0.5);
+            border-top: 1px solid rgba(255,255,255,0.1);
+            background: #0a0a0a;
+            position: relative;
+            z-index: 10;
+        }
+
+        @media (max-width: 1024px) {
+            .navbar-menu { display: none; }
+            .hamburger { display: flex; }
+            .content-block.offset-left { margin-left: 0; }
+            .content-block.offset-right { margin-right: 0; }
+            .square-gallery { width: 240px; height: 240px; }
+        }
+
+        @media (max-width: 768px) {
+            .content-block {
+                gap: 24px;
+            }
+            .square-gallery {
+                width: 200px; height: 200px;
+            }
+            .content-block h2 { font-size: 34px; }
+            .content-block p { font-size: 16px; }
+        }
+
+        @media (max-width: 640px) {
+            .navbar { padding: 0 20px; height: 64px; }
+            .navbar-logo { font-size: 18px; }
+            .logo-highlight { font-size: 16px; padding: 3px 8px; }
+            section { padding: 80px 16px; }
+            .hero { margin-top: -40px; }
+            .carousel-wrapper { height: 300px; }
+            .slide-item { width: 280px; }
+            .slide-left { transform: translateX(-180px) scale(0.7); }
+            .slide-right { transform: translateX(180px) scale(0.7); }
+            .slide-title { font-size: 20px; }
+            .content-block {
+                gap: 20px;
+                flex-wrap: nowrap;
+            }
+            .content-block.offset-left,
+            .content-block.offset-right {
+                flex-direction: row;
+            }
+            .content-block.offset-right {
+                flex-direction: row-reverse;
+            }
+            .square-gallery {
+                width: 160px; height: 160px;
+            }
+            .content-block .text-col {
+                min-width: 0;
+            }
+            .content-block h2 { font-size: 28px; }
+            .content-block p { font-size: 14px; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar" id="navbar">
+        <a href="#home" class="navbar-logo">
+          烧烤之夜<span class="logo-highlight">官网</span>
+        </a>
+        <div class="navbar-menu">
+            <a href="#home" class="active"><i class="fas fa-home"></i> <span>首页</span></a>
+            <a href="#about"><i class="fas fa-info-circle"></i> <span>关于我们</span></a>
+            <a href="#download"><i class="fas fa-download"></i> <span>下载</span></a>
+            <a href="#sponsor"><i class="fas fa-hand-holding-heart"></i> <span>赞助</span></a>
+            <a href="#join"><i class="fas fa-user-plus"></i> <span>加入我们</span></a>
+            <a href="#privacy"><i class="fas fa-shield-alt"></i> <span>隐私政策</span></a>
+            <a href="#terms"><i class="fas fa-file-contract"></i> <span>用户协议</span></a>
+        </div>
+        <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+    </nav>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    <aside class="sidebar" id="sidebar">
+        <a href="#home" class="active"><i class="fas fa-home"></i> 首页</a>
+        <a href="#about"><i class="fas fa-info-circle"></i> 关于我们</a>
+        <a href="#download"><i class="fas fa-download"></i> 下载</a>
+        <a href="#sponsor"><i class="fas fa-hand-holding-heart"></i> 赞助</a>
+        <a href="#join"><i class="fas fa-user-plus"></i> 加入我们</a>
+        <a href="#privacy"><i class="fas fa-shield-alt"></i> 隐私政策</a>
+        <a href="#terms"><i class="fas fa-file-contract"></i> 用户协议</a>
+    </aside>
+
+    <main>
+        <section id="home">
+            <div class="hero">
+                <h1>烧烤之夜官网欢迎您</h1>
+                <p class="subtitle">欢迎来到烧烤之夜官方网站</p>
+            </div>
+            <div class="carousel-wrapper">
+                <div class="slide-item"><img src="2.jpg"><div class="slide-text"><h3 class="slide-title">极致的体验</h3><p class="slide-desc">漫步于音乐的世界</p></div></div>
+                <div class="slide-item"><img src="1.jpg"><div class="slide-text"><h3 class="slide-title">饭制游戏</h3><p class="slide-desc">为爱发电</p></div></div>
+                <div class="slide-item"><img src="3.jpg"><div class="slide-text"><h3 class="slide-title">沉浸式</h3><p class="slide-desc">享受与满足</p></div></div>
+                <div class="slide-item"><img src="4.jpg"><div class="slide-text"><h3 class="slide-title">个人项目</h3><p class="slide-desc">让热爱不再孤单</p></div></div>
+                <div class="slide-item"><img src="5.jpg"><div class="slide-text"><h3 class="slide-title">分享</h3><p class="slide-desc">艺术从不是占有</p></div></div>
+                <div class="slide-item"><img src="6.jpg"><div class="slide-text"><h3 class="slide-title">从不停止</h3><p class="slide-desc">让作品闪耀</p></div></div>
+                <div class="slide-item"><img src="7.jpg"><div class="slide-text"><h3 class="slide-title">与你同行</h3><p class="slide-desc">不依不舍</p></div></div>
+                <div class="slide-item"><img src="8.jpg"><div class="slide-text"><h3 class="slide-title">不求回报</h3><p class="slide-desc">为爱歌唱</p></div></div>
+                <div class="slide-item"><img src="9.jpg"><div class="slide-text"><h3 class="slide-title">欣赏</h3><p class="slide-desc">艺术与音乐</p></div></div>
+                <div class="slide-item"><img src="10.jpg"><div class="slide-text"><h3 class="slide-title">突破上限</h3><p class="slide-desc">努力突破</p></div></div>
+                <div class="slide-item"><img src="11.jpg"><div class="slide-text"><h3 class="slide-title">再创辉煌！</h3><p class="slide-desc">坚持与信仰</p></div></div>
+            </div>
+        </section>
+
+        <section id="about">
+            <div class="content-block offset-left">
+                <div class="square-gallery" data-autoplay="true">
+                    <img src="1.png" class="active">
+                    <img src="15.jpg">
+                    <div class="gallery-caption">
+                        <h4>烧烤之夜</h4>
+                        <p>跳舞的线饭制游戏</p>
+                    </div>
+                </div>
+                <div class="text-col">
+                    <i class="fas fa-users"></i>
+                    <h2>关于我们</h2>
+                    <p>烧烤之夜是个人开发者驍燁的游戏项目，原版游戏为《跳舞的线》。</p>
+                    <p>该游戏目前处于初步开发阶段，所以并不能带来特别惊奇的感觉与体验。</p>
+                    <p>你也可以为《驍燁之燁》的开发工作做出贡献与帮助</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="download">
+            <div class="content-block centered">
+                <div class="text-col">
+                    <i class="fas fa-cloud-download-alt"></i>
+                    <h2>下载应用</h2>
+                    <p>点击下方按钮，下载烧烤之夜.</p>
+                   <h3>下载应用</h3>
+                   <p>安卓版</p>
+                    <a href="https://1859030150.share.123pan.cn/123pan/p0acvd-5VWhA?pwd=BBQN#" class="btn-primary">立即下载</a>
+                    
+                    <h3>下载应用</h3>
+                    <p>Windows版</p>
+                    <a href="	
+https://1859030150.share.123pan.cn/123pan/p0acvd-Dy53A?pwd=BBQN#
+" class="btn-primary">立即下载</a>
+
+                </div>
+            </div>
+        </section>
+
+        <section id="sponsor">
+            <div class="content-block offset-right">
+                <div class="square-gallery" data-autoplay="true">
+                    <img src="afd.jpg" class="active">
+                    <img src="1.jpg">
+                    <div class="gallery-caption">
+                        <h4>赞助与合作</h4>
+                        <p>携手共赢</p>
+                    </div>
+                </div>
+                <div class="text-col">
+                    <i class="fas fa-hand-holding-usd"></i>
+                    <h2>赞助支持</h2>
+                    <p>欢迎访问爱发电主页：https://www.ifdian.net/a/XiaoYe666</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="join">
+            <div class="content-block offset-left">
+                <div class="square-gallery" data-autoplay="true">
+                    <img src="12.jpg" class="active">
+                    <img src="13.jpg">
+                    <img src=14.jpg">
+                    <div class="gallery-caption">
+                        <h4>与你同行</h4>
+                        <p>加入我们，点亮梦想</p>
+                    </div>
+                </div>
+                <div class="text-col">
+                    <i class="fas fa-user-plus"></i>
+                    <h2>加入我们</h2>
+                    <p>官方QQ交流群1群：706292263</p>
+                    <p>官方QQ交流群2群：1053893756</p>
+                    <p>官方QQ频道：pd10898370</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="privacy">
+            <div class="content-block left-align" style="max-width:800px;">
+                <div class="text-col">
+                    <i class="fas fa-lock"></i>
+                    <h2>隐私政策</h2>
+                    <p>最后更新日期：2026年8月11日</p>
+                    <p>此游戏定义为单机游戏，并且不需要联网即可畅玩，游戏内也没有恶意勒索的网址链接以及相关的二维码或者个人主页。其需联网的部分是您点击按钮，打开浏览器跳转网页至平台开发者个人主页的时候才会联网获取请求。游戏不会强制收取数据，所有数据均保存在本地，无另外保存在云端或者相关数据库中进行存储。您打开本游戏即代表支持本游戏的隐私政策。</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="terms">
+            <div class="content-block left-align" style="max-width:800px;">
+                <div class="text-col">
+                    <i class="fas fa-file-contract"></i>
+                    <h2>用户协议</h2>
+                    <p>此游戏为个人开发者游戏，没有团队，没有资金，也没有任何商业性的活动，纯为爱发电。所以此游戏尽管很多方面有欠缺有不足，但也请大家多多理解与包容。此游戏为跳舞的线同人饭制作品，按照相关法律，只有是一律要求玩家付费下载安装，如您发现相关网站含付费下载，请坚决不要支付，相关后果将由您本人承担。同时也不要将游戏安装包上架至商业性游戏网站，避免法律纠纷。推荐加入官方QQ群，或者在官网下载游戏安装包，此下载方式为官方渠道，可放心下载安装。</p>
+                </div>
+            </div>
+        </section>
+    </main>
+ <footer>
+        <div class="footer-content">
+            <p>2026©XiaoYeStudio | 版权所有 严禁商业传播</p>
+         </footer>
+
+    <script>
+        (function() {
+            const navbar = document.getElementById('navbar');
+            const hamburger = document.getElementById('hamburger');
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            const sections = document.querySelectorAll('section');
+            const navLinksDesktop = document.querySelectorAll('.navbar-menu a');
+            const sidebarLinks = document.querySelectorAll('.sidebar a');
+
+            // 导航栏滚动隐藏
+            let lastScroll = 0;
+            window.addEventListener('scroll', () => {
+                const current = window.pageYOffset;
+                if (current > lastScroll && current > 80) navbar.classList.add('hidden');
+                else if (current < lastScroll) navbar.classList.remove('hidden');
+                if (current <= 10) navbar.classList.remove('hidden');
+                lastScroll = current <= 0 ? 0 : current;
+            }, { passive: true });
+
+            // 侧边栏
+            function openSidebar() {
+                sidebar.classList.add('active'); overlay.classList.add('active'); document.body.style.overflow = 'hidden';
+            }
+            function closeSidebar() {
+                sidebar.classList.remove('active'); overlay.classList.remove('active'); document.body.style.overflow = '';
+            }
+            hamburger.addEventListener('click', () => sidebar.classList.contains('active') ? closeSidebar() : openSidebar());
+            overlay.addEventListener('click', closeSidebar);
+
+            function scrollToSection(link) {
+                const targetId = link.getAttribute('href').substring(1);
+                const target = document.getElementById(targetId);
+                if (target) {
+                    closeSidebar();
+                    navbar.classList.remove('hidden');
+                    target.scrollIntoView({ behavior: 'smooth' });
+                }
+            }
+            sidebarLinks.forEach(link => link.addEventListener('click', (e) => { e.preventDefault(); scrollToSection(link); }));
+            navLinksDesktop.forEach(link => link.addEventListener('click', (e) => { e.preventDefault(); scrollToSection(link); }));
+
+            // 滚动更新 active
+            window.addEventListener('scroll', () => {
+                let current = '';
+                sections.forEach(sec => { if (window.pageYOffset >= sec.offsetTop - 120) current = sec.id; });
+                const setActive = (list) => list.forEach(a => {
+                    a.classList.remove('active');
+                    if (a.getAttribute('href') === '#' + current) a.classList.add('active');
+                });
+                setActive(navLinksDesktop);
+                setActive(sidebarLinks);
+            });
+
+            // 内容块动画循环
+            const animatableBlocks = document.querySelectorAll('.content-block');
+            function resetAndPlay(block) {
+                block.classList.remove('animate-slide');
+                void block.offsetWidth;
+                block.classList.add('animate-slide');
+            }
+
+            // 正方形图片轮播
+            const galleries = document.querySelectorAll('.square-gallery[data-autoplay]');
+            const galleryTimers = new Map();
+            function startGallery(gallery) {
+                if (galleryTimers.has(gallery)) clearInterval(galleryTimers.get(gallery));
+                const images = gallery.querySelectorAll('img');
+                let idx = 0;
+                images.forEach((img, i) => img.classList.toggle('active', i === 0));
+                const timer = setInterval(() => {
+                    images[idx].classList.remove('active');
+                    idx = (idx + 1) % images.length;
+                    images[idx].classList.add('active');
+                }, 3000);
+                galleryTimers.set(gallery, timer);
+            }
+            function stopGallery(gallery) {
+                if (galleryTimers.has(gallery)) {
+                    clearInterval(galleryTimers.get(gallery));
+                    galleryTimers.delete(gallery);
+                }
+            }
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    const section = entry.target;
+                    const block = section.querySelector('.content-block');
+                    const gallery = section.querySelector('.square-gallery[data-autoplay]');
+                    if (entry.isIntersecting && entry.intersectionRatio >= 0.15) {
+                        section.classList.add('visible');
+                        if (block) resetAndPlay(block);
+                        if (gallery) startGallery(gallery);
+                    } else {
+                        section.classList.remove('visible');
+                        if (gallery) stopGallery(gallery);
+                    }
+                });
+            }, { threshold: [0, 0.05, 0.15] });
+            sections.forEach(section => observer.observe(section));
+
+            // 轮播主图
+            const slides = document.querySelectorAll('.slide-item');
+            const totalSlides = slides.length;
+            let currentIndex = 1;
+            let autoTimer;
+            function updateCarousel() {
+                slides.forEach((slide, i) => {
+                    let offset = i - currentIndex;
+                    if (offset < -Math.floor(totalSlides/2)) offset += totalSlides;
+                    if (offset > Math.floor(totalSlides/2)) offset -= totalSlides;
+                    slide.classList.remove('slide-left', 'slide-center', 'slide-right');
+                    if (offset === -1) slide.classList.add('slide-left');
+                    else if (offset === 0) slide.classList.add('slide-center');
+                    else if (offset === 1) slide.classList.add('slide-right');
+                });
+            }
+            function nextSlide() { currentIndex = (currentIndex + 1) % totalSlides; updateCarousel(); }
+            function startAuto() { stopAuto(); autoTimer = setInterval(nextSlide, 4000); }
+            function stopAuto() { if (autoTimer) clearInterval(autoTimer); }
+            const wrapper = document.querySelector('.carousel-wrapper');
+            if (wrapper) {
+                wrapper.addEventListener('mouseenter', stopAuto);
+                wrapper.addEventListener('mouseleave', startAuto);
+            }
+            slides.forEach((s, i) => s.addEventListener('click', () => { currentIndex = i; updateCarousel(); }));
+            updateCarousel();
+            startAuto();
+            const homeSection = document.getElementById('home');
+            const homeObserver = new IntersectionObserver((entries) => {
+                entries.forEach(e => { if (e.isIntersecting) startAuto(); else stopAuto(); });
+            }, { threshold: 0.1 });
+            homeObserver.observe(homeSection);
+
+            window.addEventListener('resize', () => {
+                if (window.innerWidth > 1024 && sidebar.classList.contains('active')) closeSidebar();
+            });
+        })();
+    </script>
+</body>
+</html>
